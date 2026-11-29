@@ -1,7 +1,8 @@
 ## `core_crash` 예제
 
-- crash 가 발생하는 예제
-   - [crash.cpp](crash.cpp)
+- `core_crash` : crash 가 발생하는 예제
+   - [CMakeLists.txt](CMakeLists.txt) : core_crash 예제 빌드 설정
+   - [crash.cpp](crash.cpp) : 크래시가 발생하는 예제 코드
 
 - crash 가 발생한 경우 다음과 같은 결과가 발생
 ```
