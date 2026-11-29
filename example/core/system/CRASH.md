@@ -1,15 +1,7 @@
-# 예제 구성
-- core_system_example
-- core_crash
+## `core_crash` 예제
 
-## `core_system_example`
-- 명령줄
-- 장치 ID 생성
-- CPU, 메모리, 디스크, 네트워크 사용량 모니터링
-- 프로세스 실행
-
-## `core_crash`
 - crash 가 발생하는 예제
+   - [crash.cpp](crash.cpp)
 
 - crash 가 발생한 경우 다음과 같은 결과가 발생
 ```
