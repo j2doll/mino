@@ -4,15 +4,26 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-FRAME_RE = re.compile(
+WIN_FRAME_RE = re.compile(
     r"^#(?P<index>\d+)\s+(?P<addr>0x[0-9a-fA-F]+)\s+in\s+(?P<func>.+?)(?:\s+at\s+(?P<file>.+?):(?P<line>\d+))?$"
 )
-REASON_ADDR_RE = re.compile(r"at\s+(0x[0-9a-fA-F]+)", re.IGNORECASE)
-DISPATCHERS = {"KiUserExceptionDispatcher", "RtlUserExceptionDispatcher"}
+LINUX_FRAME_RE = re.compile(
+    r"^#(?P<index>\d+)\s+(?P<module>\S+)\s+\[(?P<addr>0x[0-9a-fA-F]+)\](?:\s+at\s+(?P<func>.+?)\s+(?P<file>/\S+?):(?P<line>\d+)(?:\s+\(.*\))?)?$"
+)
+REASON_ADDR_RE = re.compile(r"at\s+(0x[0-9a-fA-F]+|\(nil\))", re.IGNORECASE)
+HANDLER_OR_SYSTEM_FUNCS = (
+    "KiUserExceptionDispatcher",
+    "RtlUserExceptionDispatcher",
+    "posix_signal_handler",
+    "cxx_terminate_handler",
+    "handle_crash",
+    "get_stack_trace",
+)
 SYSTEM_MARKERS = (
     "\\windows\\",
     "/usr/",
     "/lib/",
+    "/lib64/",
     "\\vctools\\crt\\",
     "\\vcstartup\\",
 )
@@ -21,16 +32,33 @@ SYSTEM_MARKERS = (
 def parse_frames(report_text: str) -> List[dict]:
     frames = []
     for line in report_text.splitlines():
-        m = FRAME_RE.match(line.strip())
-        if m:
+        s = line.strip()
+        m_win = WIN_FRAME_RE.match(s)
+        if m_win:
             frames.append(
                 {
-                    "index": int(m.group("index")),
-                    "addr": m.group("addr"),
-                    "func": m.group("func").strip(),
-                    "file": m.group("file").strip() if m.group("file") else None,
-                    "line": int(m.group("line")) if m.group("line") else None,
-                    "raw": line.strip(),
+                    "index": int(m_win.group("index")),
+                    "addr": m_win.group("addr"),
+                    "func": m_win.group("func").strip(),
+                    "file": m_win.group("file").strip() if m_win.group("file") else None,
+                    "line": int(m_win.group("line")) if m_win.group("line") else None,
+                    "raw": s,
+                }
+            )
+            continue
+
+        m_lin = LINUX_FRAME_RE.match(s)
+        if m_lin:
+            frames.append(
+                {
+                    "index": int(m_lin.group("index")),
+                    "addr": m_lin.group("addr"),
+                    "func": m_lin.group("func").strip()
+                    if m_lin.group("func")
+                    else m_lin.group("module").strip(),
+                    "file": m_lin.group("file").strip() if m_lin.group("file") else None,
+                    "line": int(m_lin.group("line")) if m_lin.group("line") else None,
+                    "raw": s,
                 }
             )
     return frames
@@ -45,45 +73,46 @@ def extract_exception_addr(report_text: str) -> Optional[str]:
     return None
 
 
-def is_user_frame(frame: dict, project_root: str) -> bool:
-    file_path = frame.get("file") or ""
-    if not file_path:
-        return False
-    norm_path = file_path.replace("/", "\\").lower()
-    if project_root and project_root.replace("/", "\\").lower() in norm_path:
+def is_handler_or_system_frame(frame: dict) -> bool:
+    func = frame.get("func") or ""
+    file_path = (frame.get("file") or "").replace("\\", "/").lower()
+    raw = (frame.get("raw") or "").replace("\\", "/").lower()
+
+    if any(h in func for h in HANDLER_OR_SYSTEM_FUNCS):
         return True
-    return not any(marker in norm_path for marker in SYSTEM_MARKERS)
+    if any(marker.replace("\\", "/").lower() in file_path for marker in SYSTEM_MARKERS):
+        return True
+    if any(marker.replace("\\", "/").lower() in raw for marker in SYSTEM_MARKERS):
+        return True
+    return False
 
 
 def find_crash_candidates(frames: List[dict], project_root: str) -> List[dict]:
     if not frames:
         return []
 
-    dispatcher_idx = -1
-    for i, f in enumerate(frames):
-        if any(d in f["func"] for d in DISPATCHERS):
-            dispatcher_idx = i
+    root_lower = project_root.replace("/", "\\").lower() if project_root else ""
 
-    search_pool = frames[dispatcher_idx + 1 :] if dispatcher_idx >= 0 else frames
-
-    # Priority 1: Frames matching the project root keyword
-    if project_root:
-        root_lower = project_root.replace("/", "\\").lower()
+    # Priority 1: Non-handler/non-system frames matching the project root keyword
+    if root_lower:
         proj_frames = [
             f
-            for f in search_pool
-            if f["file"] and root_lower in f["file"].replace("/", "\\").lower()
+            for f in frames
+            if not is_handler_or_system_frame(f)
+            and f["file"]
+            and root_lower in f["file"].replace("/", "\\").lower()
         ]
         if proj_frames:
             return proj_frames
 
-    # Priority 2: General user code frames after the exception dispatcher
-    user_frames = [f for f in search_pool if is_user_frame(f, project_root)]
+    # Priority 2: Any non-handler/non-system frame with a source file
+    user_frames = [f for f in frames if not is_handler_or_system_frame(f) and f["file"]]
     if user_frames:
         return user_frames
 
-    # Priority 3: First frame right after the dispatcher or the top frame
-    return search_pool if search_pool else frames[:1]
+    # Priority 3: Any frame not in handler/system list
+    non_sys = [f for f in frames if not is_handler_or_system_frame(f)]
+    return non_sys if non_sys else frames[:1]
 
 
 def show_source_context(file_path: str, line_no: int, context: int = 2) -> None:
