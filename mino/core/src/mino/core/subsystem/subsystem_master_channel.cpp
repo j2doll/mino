@@ -145,7 +145,7 @@ namespace mino::core::subsystem {
                     if (!line.empty() && line.back() == '\r') line.pop_back();
 
                     if (logger_) {
-                        logger_->warn("<yellow>[WORKER-DIAGNOSTIC]</yellow> {}", line);
+                        logger_->info("[WORKER-DIAGNOSTIC] <gray>{}</gray>", line);
                     }
                     if (log_callback_) {
                         log_callback_(line);
@@ -273,7 +273,7 @@ namespace mino::core::subsystem {
                     if (!line.empty() && line.back() == '\r') line.pop_back();
 
                     if (logger_) {
-                        logger_->warn("<yellow>[WORKER-DIAGNOSTIC]</yellow> {}", line);
+                        logger_->info("[WORKER-DIAGNOSTIC] <gray>{}</gray>", line);
                     }
                     if (log_callback_) {
                         log_callback_(line);

@@ -14,8 +14,8 @@ if(NOT DEFINED MINO_DIR)
 endif()
 # set(MINO_DIR "C:/opt/mino")
  
-file(GLOB SRC_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
-add_executable(${EXE_NAME} ${SRC_FILES})
+file(GLOB SRC_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test_*.cpp")
+add_executable(${EXE_NAME} ${SRC_FILES} main.cpp)
 
 if(EXISTS "${CMAKE_SOURCE_DIR}/mino/cmake-module")
     file(GLOB MINO_CMAKE_FILES "${CMAKE_SOURCE_DIR}/mino/cmake-module/Use*.cmake")
@@ -33,3 +33,18 @@ else()
     endif()
 endif() 
 use_mino_core(${EXE_NAME} "${MINO_DIR}")
+
+# example that tests crash handling
+add_executable(core_crash crash.cpp)
+use_mino_core(core_crash "${MINO_DIR}")
+if(WIN32)
+    target_link_libraries(core_crash PRIVATE dbghelp)
+    if(MSVC)
+        target_compile_options(core_crash PRIVATE $<$<CONFIG:Debug,RelWithDebInfo>:/Zi>)
+        target_link_options(core_crash PRIVATE $<$<CONFIG:Debug,RelWithDebInfo>:/DEBUG>)
+    endif()
+elseif(UNIX AND NOT APPLE)
+    target_compile_options(core_crash PRIVATE $<$<CONFIG:Debug,RelWithDebInfo>:-g>)
+endif()
+
+

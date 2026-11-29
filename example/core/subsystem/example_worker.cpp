@@ -19,8 +19,9 @@ int main(int argc, char* argv[]) {
     std::thread background_task([&service, &worker_running, &logger]() {
         int progress = 0;
         while (worker_running.load()) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(700));
-            if (!worker_running.load())
+            std::this_thread::sleep_for(std::chrono::milliseconds(700)); 
+
+            if (!worker_running.load()) // 종료 플래그 확인
                 break;
 
             progress += 25;
@@ -54,8 +55,7 @@ int main(int argc, char* argv[]) {
         return { "ERR", "계산할 수 없는 수식: " + expr };
     });
 
-    // 메인 루프 진입 (QUIT 수신 시 반환)
-    service.run();
+    service.run(); // 여기에서 블로킹되어 있음. (마스터에서 "QUIT" 명령을 보내면 블로킹이 종료됨)
 
     // 워커 종료 시 백그라운드 스레드 정리
     worker_running.store(false);
