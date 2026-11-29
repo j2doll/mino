@@ -477,18 +477,29 @@
 
 
 - **CLI 프리셋 빌드 예시:**
-  ```bash
+  ```bat
   # Windows에서 Mino 라이브러리만 단독 Debug 빌드
   cmake --preset windows-msvc-mino-debug
   cmake --build --preset windows-msvc-mino-debug
 
+  ```
+
+  ```bat
   # Windows에서 network_curl 예제만 Release 빌드
   cmake --preset windows-msvc-example-curl-release
   cmake --build --preset windows-msvc-example-curl-release
 
-  # Linux에서 테스트 포함 Release 빌드
+  ```
+
+  ```bash
+  # Linux에서 테스트(tests) 포함 Release 빌드
   cmake --preset linux-gcc-tests-release
   cmake --build --preset linux-gcc-tests-release
+
+  # Linux에서 예제(examples) 포함 Debug 빌드
+  cmake --preset linux-gcc-examples-debug
+  cmake --build --preset linux-gcc-examples-debug
+
   ```
 
 <br />

@@ -291,7 +291,14 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_EXAMPLES": "ON",
-        "ENABLE_TESTS": "OFF"
+        "ENABLE_TESTS": "OFF",
+        "ENABLE_EXAMPLE_CORE": "ON",
+        "ENABLE_EXAMPLE_EXTERNAL": "ON",
+        "ENABLE_EXAMPLE_NETWORK": "ON",
+        "ENABLE_EXAMPLE_NETWORK_CURL": "ON",
+        "ENABLE_EXAMPLE_NETWORK_LIBSSH2": "ON",
+        "ENABLE_EXAMPLE_NETWORK_OPENSSL": "ON",
+        "ENABLE_EXAMPLE_TEMPLATE": "ON"
       }
     },
     {
@@ -301,7 +308,14 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "ENABLE_EXAMPLES": "ON",
-        "ENABLE_TESTS": "OFF"
+        "ENABLE_TESTS": "OFF",
+        "ENABLE_EXAMPLE_CORE": "ON",
+        "ENABLE_EXAMPLE_EXTERNAL": "ON",
+        "ENABLE_EXAMPLE_NETWORK": "ON",
+        "ENABLE_EXAMPLE_NETWORK_CURL": "ON",
+        "ENABLE_EXAMPLE_NETWORK_LIBSSH2": "ON",
+        "ENABLE_EXAMPLE_NETWORK_OPENSSL": "ON",
+        "ENABLE_EXAMPLE_TEMPLATE": "ON"
       }
     },
     {
@@ -368,7 +382,14 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_EXAMPLES": "ON",
-        "ENABLE_TESTS": "OFF"
+        "ENABLE_TESTS": "OFF",
+        "ENABLE_EXAMPLE_CORE": "ON",
+        "ENABLE_EXAMPLE_EXTERNAL": "ON",
+        "ENABLE_EXAMPLE_NETWORK": "ON",
+        "ENABLE_EXAMPLE_NETWORK_CURL": "ON",
+        "ENABLE_EXAMPLE_NETWORK_LIBSSH2": "ON",
+        "ENABLE_EXAMPLE_NETWORK_OPENSSL": "ON",
+        "ENABLE_EXAMPLE_TEMPLATE": "ON"
       }
     },
     {
@@ -378,7 +399,14 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "ENABLE_EXAMPLES": "ON",
-        "ENABLE_TESTS": "OFF"
+        "ENABLE_TESTS": "OFF",
+        "ENABLE_EXAMPLE_CORE": "ON",
+        "ENABLE_EXAMPLE_EXTERNAL": "ON",
+        "ENABLE_EXAMPLE_NETWORK": "ON",
+        "ENABLE_EXAMPLE_NETWORK_CURL": "ON",
+        "ENABLE_EXAMPLE_NETWORK_LIBSSH2": "ON",
+        "ENABLE_EXAMPLE_NETWORK_OPENSSL": "ON",
+        "ENABLE_EXAMPLE_TEMPLATE": "ON"
       }
     },
     {

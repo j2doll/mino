@@ -297,7 +297,7 @@ TEST_CASE("d_ary_heap: 4-ary Max and Min heap operations", "[container][d_ary_he
         min_heap.push(15);
 
         REQUIRE(min_heap.top().value() == 5);
-        min_heap.pop();
+        REQUIRE(min_heap.pop());
         REQUIRE(min_heap.top().value() == 15);
     }
 }
