@@ -27,6 +27,8 @@
 
 - `find_crash_location.py`를 사용하면 결과를 쉽게 분석 가능함
 ```
+$ ./core_crash &> crash.txt
+
 $ python3 find_crash_location.py -f crash.txt
 === Crash Location Analysis ===
 - Most Likely Location: #4 main
