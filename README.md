@@ -215,6 +215,13 @@
     - [format](example/core/string/test_format.cpp) : 문자열 포맷팅 기능
 - 🏛️ [subsystem](example/core/subsystem/) 
     - `std in/out/err`를 사용하여 마스터([example_master](example/core/subsystem/example_master.cpp))와 워커([example_worker](example/core/subsystem/example_worker.cpp)) 간 통신
+    - ```
+                 std in/out/err
+       +------------+          +------------+
+       |  master    |----------|  worker    |
+       +------------+          +------------+
+       
+      ```
 - 🏛️ `system`
     - [command_line](example/core/system/test_command_line.cpp) : 명령줄
     - [device_id_generator](example/core/system/test_device_id_generator.cpp) : 장치 ID 생성
