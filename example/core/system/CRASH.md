@@ -1,6 +1,10 @@
 ## `core_crash` 예제
 
-- `core_crash` : crash 가 발생하는 예제
+- `core_crash`
+   - `crash`가 발생하는 예제
+   - `coredump`와 관련 설정을 사용하지 않는 예제
+
+- 예제 파일
    - [CMakeLists.txt](CMakeLists.txt) : core_crash 예제 빌드 설정
    - [crash.cpp](crash.cpp) : 크래시가 발생하는 예제 코드
 

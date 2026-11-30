@@ -227,7 +227,7 @@
     - [device_id_generator](example/core/system/test_device_id_generator.cpp) : 장치 ID 생성
     - [resource_monitor](example/core/system/test_resource_monitor.cpp) : CPU, 메모리, 디스크, 네트워크 사용량 모니터링
     - [process_runner](example/core/system/test_process_runner.cpp) : 프로세스 실행
-    - [crash_handler](example/core/system/CRASH.md) : 크래시(crash) 처리 예제
+    - [crash_handler](example/core/system/CRASH.md) : 크래시(crash) 처리
 - 🏛️ [thread](example/core/thread/main.cpp)
     - 동적 스레드·동시성
 - 🏛️ [time](example/core/time/main.cpp)
