@@ -24,6 +24,41 @@ void record_result(const std::string& test_name, bool success) {
     }
 }
 
+void remove_by_extension(const fs::path& dir_path, const std::string& extension);
+void test_uninitialized_state();
+void test_init_validation();
+void test_entry_path_security();
+void test_disk_file_handling();
+void test_compression_levels_and_encodings();
+void test_progress_callback_and_cancellation();
+void test_post_finish_protection();
+void test_move_semantics();
+
+int main() {
+    std::cout << "==================================================" << std::endl;
+    std::cout << " Running Pure C++17 ZIP Archiver (Noexcept/Return-code) Tests" << std::endl;
+    std::cout << "==================================================" << std::endl;
+
+    std::cout << "Current Path: " << fs::current_path().string() << std::endl;
+    remove_by_extension(fs::current_path(), ".zip");
+
+    test_uninitialized_state();
+    test_init_validation();
+    test_entry_path_security();
+    test_disk_file_handling();
+    test_compression_levels_and_encodings();
+    test_progress_callback_and_cancellation();
+    test_post_finish_protection();
+    test_move_semantics();
+
+    std::cout << "==================================================" << std::endl;
+    std::cout << " Test Summary: " << g_tests_passed << " Passed, "
+        << g_tests_failed << " Failed." << std::endl;
+    std::cout << "==================================================" << std::endl;
+
+    return (g_tests_failed == 0) ? 0 : 1;
+}
+
 void remove_by_extension(const fs::path& dir_path, const std::string& extension) {
     if (!fs::exists(dir_path) || !fs::is_directory(dir_path)) {
         return;
@@ -245,27 +280,3 @@ void test_move_semantics() {
     record_result("Move Constructor & Move Assignment", move_success && file_exists);
 }
 
-int main() {
-    std::cout << "==================================================" << std::endl;
-    std::cout << " Running Pure C++17 ZIP Archiver (Noexcept/Return-code) Tests" << std::endl;
-    std::cout << "==================================================" << std::endl;
-
-    std::cout << "Current Path: " << fs::current_path().string() << std::endl;
-    remove_by_extension(fs::current_path(), ".zip");
-
-    test_uninitialized_state();
-    test_init_validation();
-    test_entry_path_security();
-    test_disk_file_handling();
-    test_compression_levels_and_encodings();
-    test_progress_callback_and_cancellation();
-    test_post_finish_protection();
-    test_move_semantics();
-
-    std::cout << "==================================================" << std::endl;
-    std::cout << " Test Summary: " << g_tests_passed << " Passed, "
-        << g_tests_failed << " Failed." << std::endl;
-    std::cout << "==================================================" << std::endl;
-
-    return (g_tests_failed == 0) ? 0 : 1;
-}

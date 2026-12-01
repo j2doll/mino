@@ -8,6 +8,7 @@
 #include <string>
 
 #include "mino/core/system/system.hpp"
+#include "mino/core/zip/zip.hpp"
 
 #ifdef _WIN32
 #   ifndef WIN32_LEAN_AND_MEAN
@@ -58,12 +59,17 @@ int main(int argc, char* argv[]) {
     (void)argc;
     (void)argv;
 
+    namespace mcz = mino::core::zip;
+    namespace fs = std::filesystem;
+
     // crash_handler 초기화
+    /*
     mino::core::system::crash_handler::initialize([](const std::string& crash_log) {
         std::cerr << "[CRASH HANDLER CALLBACK] Crash occurred with log:\n" << crash_log << std::endl;
     });
+    //*/
 
-    /* // crash_handler 초기화 시, 크래시 로그를 파일로 저장하는 예제
+    // crash_handler 초기화 시, 크래시 로그를 파일로 저장하는 예제
     mino::core::system::crash_handler::initialize([](const std::string& crash_log) {
         std::cerr << "[CRASH HANDLER CALLBACK] Crash occurred with log:\n"
                     << crash_log << std::endl;
@@ -71,17 +77,33 @@ int main(int argc, char* argv[]) {
             const std::filesystem::path dump_dir = get_executable_dir() / "dump";
             std::filesystem::create_directories(dump_dir);
 
-            const std::string filename = make_local_timestamp_yyyymmdd_hhmmss() + ".txt";
-            const std::filesystem::path dump_path = dump_dir / filename;
+            const std::string dump_filename = make_local_timestamp_yyyymmdd_hhmmss() + ".txt";
+            const std::string zip_filename = make_local_timestamp_yyyymmdd_hhmmss() + ".zip";
+            const std::filesystem::path dump_path = dump_dir / dump_filename;
+            const std::filesystem::path zip_path = dump_dir / zip_filename;
 
             std::ofstream ofs(dump_path, std::ios::out | std::ios::trunc);
             if (ofs.is_open()) {
                 ofs << crash_log;
                 ofs.flush();
-                std::cerr << "[CRASH DUMP SAVED] " << dump_path.string() << std::endl;
+                ofs.close();
+
+                // ZIP 압축
+                bool zip_success = true;
+                std::vector<uint8_t> empty_buffer;
+                mcz::zip_archiver archiver;
+                bool overwrite = true;
+                auto compression_level = mcz::compression_level::default_level;
+                auto compression_encoding = mcz::path_encoding::utf8;
+                zip_success &= archiver.init(zip_path, overwrite, compression_level, compression_encoding);
+                zip_success &= archiver.add_file_from_disk(dump_path, dump_filename);
+                zip_success &= archiver.finish();
+
+                fs::remove(dump_path); // 원본 로그 파일 삭제
+
+                std::cerr << "[CRASH DUMP SAVED] " << zip_path.string() << std::endl;
             } else {
-                std::cerr << "[CRASH DUMP FAILED] Cannot open file: "
-                            << dump_path.string() << std::endl;
+                std::cerr << "[CRASH DUMP FAILED] Cannot open file: " << dump_path.string() << std::endl;
             }
         } catch (const std::exception& e) {
             std::cerr << "[CRASH DUMP ERROR] " << e.what() << std::endl;
